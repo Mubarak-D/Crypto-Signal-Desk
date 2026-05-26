@@ -4,6 +4,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -19,6 +20,14 @@ app = FastAPI(title="Crypto Signal API", version="0.1.0")
 client = BinanceClient()
 store = CandleStore()
 static_dir = Path(__file__).resolve().parent / "static"
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 

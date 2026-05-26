@@ -1,0 +1,1 @@
+window.CRYPTO_SIGNAL_API_BASE_URL = "";

@@ -56,7 +56,22 @@ Open:
 
 ## Hosting
 
-Recommended MVP host: Render or Railway as a Python/Docker web service.
+Recommended MVP host for the API: Render or Railway as a Python/Docker web service.
+
+Netlify can host the static dashboard, but it cannot run this FastAPI backend as-is. Use Netlify for the frontend and Render/Railway for the API.
+
+### Netlify Frontend
+
+1. Deploy this repository on Netlify.
+2. Netlify will read `netlify.toml`; if setting manually, use publish directory `src/crypto_signal`.
+3. Host the API on Render or Railway.
+4. Update `src/crypto_signal/static/config.js` so it points to the API URL:
+
+```js
+window.CRYPTO_SIGNAL_API_BASE_URL = "https://your-api-host.onrender.com";
+```
+
+For local FastAPI hosting, leave the value empty.
 
 ### Render
 

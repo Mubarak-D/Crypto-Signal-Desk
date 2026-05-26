@@ -4,6 +4,8 @@ const state = {
   limit: 500,
 };
 
+const API_BASE_URL = (window.CRYPTO_SIGNAL_API_BASE_URL || "").replace(/\/$/, "");
+
 const els = {
   apiStatus: document.querySelector("#apiStatus"),
   symbol: document.querySelector("#symbolInput"),
@@ -51,7 +53,7 @@ function signalColor(signal) {
 }
 
 async function requestJson(url, options) {
-  const response = await fetch(url, options);
+  const response = await fetch(`${API_BASE_URL}${url}`, options);
   if (!response.ok) {
     const message = await response.text();
     throw new Error(message || response.statusText);
