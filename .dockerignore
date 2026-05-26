@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3
+*.log
+api-out.log
+api-err.log
+.git/
+.gitignore
+README.md

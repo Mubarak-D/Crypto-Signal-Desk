@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: crypto-signal-desk
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_PATH
+        value: /tmp/crypto_signals.sqlite3
+      - key: DEFAULT_SYMBOL
+        value: BTCUSDT
+      - key: DEFAULT_INTERVAL
+        value: 15m

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crypto Signal Desk</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Crypto Signal Desk</p>
+          <h1>Live market signal cockpit</h1>
+        </div>
+        <div class="status-pill" id="apiStatus">
+          <span></span>
+          Checking API
+        </div>
+      </header>
+
+      <section class="control-band" aria-label="Signal controls">
+        <label>
+          <span>Symbol</span>
+          <input id="symbolInput" value="BTCUSDT" autocomplete="off">
+        </label>
+        <label>
+          <span>Interval</span>
+          <select id="intervalInput">
+            <option>1m</option>
+            <option>5m</option>
+            <option selected>15m</option>
+            <option>1h</option>
+            <option>4h</option>
+            <option>1d</option>
+          </select>
+        </label>
+        <label>
+          <span>Candles</span>
+          <input id="limitInput" type="number" value="500" min="250" max="1000" step="50">
+        </label>
+        <button id="refreshButton" type="button">Refresh Signal</button>
+      </section>
+
+      <section class="decision-band" aria-label="Trade decision">
+        <article>
+          <span>Best option</span>
+          <strong id="bestOptionValue">--</strong>
+          <p id="actionNote">Waiting for market data.</p>
+        </article>
+        <article>
+          <span>Target return</span>
+          <strong id="targetReturnValue">--</strong>
+          <p>Estimated move from entry to target.</p>
+        </article>
+        <article>
+          <span>Risk</span>
+          <strong id="riskValue">--</strong>
+          <p>Estimated move from entry to stop.</p>
+        </article>
+        <article>
+          <span>Reward / Risk</span>
+          <strong id="rewardRiskValue">--</strong>
+          <p>Higher is better when confidence also agrees.</p>
+        </article>
+      </section>
+
+      <section class="summary-grid" aria-label="Signal summary">
+        <article class="signal-panel">
+          <div class="panel-head">
+            <p>Current Signal</p>
+            <span id="updatedAt">Waiting</span>
+          </div>
+          <div class="signal-row">
+            <strong id="signalValue">--</strong>
+            <div class="confidence-ring" id="confidenceRing">
+              <span id="confidenceValue">0%</span>
+            </div>
+          </div>
+          <dl class="price-grid">
+            <div>
+              <dt>Entry</dt>
+              <dd id="entryValue">--</dd>
+            </div>
+            <div>
+              <dt>Stop</dt>
+              <dd id="stopValue">--</dd>
+            </div>
+            <div>
+              <dt>Target</dt>
+              <dd id="targetValue">--</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="metric-panel">
+          <p>Best Setup Scan</p>
+          <div class="best-scan" id="bestScan">
+            <strong>--</strong>
+            <span>BTC, ETH, BNB, SOL, XRP</span>
+          </div>
+          <p class="metric-title">Backtest</p>
+          <div class="metric-stack">
+            <div>
+              <span>Accuracy</span>
+              <strong id="accuracyValue">--</strong>
+            </div>
+            <div>
+              <span>Trades</span>
+              <strong id="tradesValue">--</strong>
+            </div>
+            <div>
+              <span>Avg return</span>
+              <strong id="returnValue">--</strong>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <article class="chart-panel">
+          <div class="panel-head">
+            <p>Price Action</p>
+            <span id="chartMeta">Close price</span>
+          </div>
+          <svg id="priceChart" role="img" aria-label="Recent close price chart"></svg>
+        </article>
+
+        <article class="votes-panel">
+          <div class="panel-head">
+            <p>Indicator Votes</p>
+            <span>Bullish / Bearish pressure</span>
+          </div>
+          <div class="watchlist" id="watchlist"></div>
+          <div id="votesList" class="votes-list"></div>
+        </article>
+      </section>
+
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
