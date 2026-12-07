@@ -47,9 +47,9 @@ function signalClass(signal) {
 }
 
 function signalColor(signal) {
-  if (signal === "BUY") return "#157f5c";
-  if (signal === "SELL") return "#ba3d2f";
-  return "#87691a";
+  if (signal === "BUY") return "#4cc38a";
+  if (signal === "SELL") return "#ef6b5b";
+  return "#d8b25c";
 }
 
 async function requestJson(url, options) {
@@ -106,7 +106,7 @@ function renderSignal(data) {
   els.signal.textContent = data.signal;
   els.signal.className = kind;
   els.confidence.textContent = `${data.confidence}%`;
-  els.ring.style.background = `conic-gradient(${color} ${data.confidence * 3.6}deg, #e8e0d1 0deg)`;
+  els.ring.style.background = `conic-gradient(${color} ${data.confidence * 3.6}deg, #1b1f23 0deg)`;
   els.entry.textContent = formatPrice(data.entry);
   els.stop.textContent = formatPrice(data.stop_loss);
   els.target.textContent = formatPrice(data.take_profit);
@@ -194,7 +194,8 @@ function renderChart(candles) {
   const path = points.map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
   const area = `${path} L ${width - pad} ${height - pad} L ${pad} ${height - pad} Z`;
   const up = closes.at(-1) >= closes[0];
-  const stroke = up ? "#157f5c" : "#ba3d2f";
+  const stroke = up ? "#4cc38a" : "#ef6b5b";
+  const grid = [0.25, 0.5, 0.75].map((f) => pad + f * (height - pad * 2));
 
   els.chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
   els.chart.innerHTML = `
@@ -204,13 +205,13 @@ function renderChart(candles) {
         <stop offset="100%" stop-color="${stroke}" stop-opacity="0"></stop>
       </linearGradient>
     </defs>
-    <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height - pad}" stroke="#ded8ca"></line>
-    <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#ded8ca"></line>
+    ${grid.map((y) => `<line x1="${pad}" y1="${y}" x2="${width - pad}" y2="${y}" stroke="rgba(231,236,240,0.06)" stroke-dasharray="3 5"></line>`).join("")}
+    <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="rgba(231,236,240,0.14)"></line>
     <path d="${area}" fill="url(#chartFill)"></path>
-    <path d="${path}" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
-    <circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="6" fill="${stroke}"></circle>
-    <text x="${pad}" y="22" fill="#69707d" font-size="14">${formatPrice(max)}</text>
-    <text x="${pad}" y="${height - 8}" fill="#69707d" font-size="14">${formatPrice(min)}</text>
+    <path d="${path}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="5" fill="${stroke}" stroke="#15181b" stroke-width="3"></circle>
+    <text x="${pad}" y="22" fill="#8a939b" font-size="13" font-family="Geist Mono, monospace">${formatPrice(max)}</text>
+    <text x="${pad}" y="${height - 8}" fill="#8a939b" font-size="13" font-family="Geist Mono, monospace">${formatPrice(min)}</text>
   `;
   els.chartMeta.textContent = `${state.symbol} ${state.interval} close price`;
 }
