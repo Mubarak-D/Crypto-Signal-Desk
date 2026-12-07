@@ -3,72 +3,56 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Crypto Signal Desk: rules-based signals from Binance candles, indicator voting and a backtest. Research, not financial advice.">
     <title>Crypto Signal Desk</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f1113'/><path d='M6 21l6-6 5 4 9-10' fill='none' stroke='%23d9f26b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/styles.css">
   </head>
   <body>
     <main class="shell">
       <header class="topbar">
-        <div>
-          <p class="eyebrow">Crypto Signal Desk</p>
-          <h1>Live market signal cockpit</h1>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <h1>Signal Desk</h1>
         </div>
-        <div class="status-pill" id="apiStatus">
+
+        <form class="control-band" aria-label="Signal controls" onsubmit="return false">
+          <label class="field field--symbol">
+            <span>Symbol</span>
+            <input id="symbolInput" value="BTCUSDT" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Interval</span>
+            <select id="intervalInput">
+              <option>1m</option>
+              <option>5m</option>
+              <option selected>15m</option>
+              <option>1h</option>
+              <option>4h</option>
+              <option>1d</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Candles</span>
+            <input id="limitInput" type="number" value="500" min="250" max="1000" step="50">
+          </label>
+          <button id="refreshButton" type="button">Refresh Signal</button>
+        </form>
+
+        <div class="status-pill" id="apiStatus" role="status">
           <span></span>
           Checking API
         </div>
       </header>
 
-      <section class="control-band" aria-label="Signal controls">
-        <label>
-          <span>Symbol</span>
-          <input id="symbolInput" value="BTCUSDT" autocomplete="off">
-        </label>
-        <label>
-          <span>Interval</span>
-          <select id="intervalInput">
-            <option>1m</option>
-            <option>5m</option>
-            <option selected>15m</option>
-            <option>1h</option>
-            <option>4h</option>
-            <option>1d</option>
-          </select>
-        </label>
-        <label>
-          <span>Candles</span>
-          <input id="limitInput" type="number" value="500" min="250" max="1000" step="50">
-        </label>
-        <button id="refreshButton" type="button">Refresh Signal</button>
-      </section>
-
-      <section class="decision-band" aria-label="Trade decision">
-        <article>
-          <span>Best option</span>
-          <strong id="bestOptionValue">--</strong>
-          <p id="actionNote">Waiting for market data.</p>
-        </article>
-        <article>
-          <span>Target return</span>
-          <strong id="targetReturnValue">--</strong>
-          <p>Estimated move from entry to target.</p>
-        </article>
-        <article>
-          <span>Risk</span>
-          <strong id="riskValue">--</strong>
-          <p>Estimated move from entry to stop.</p>
-        </article>
-        <article>
-          <span>Reward / Risk</span>
-          <strong id="rewardRiskValue">--</strong>
-          <p>Higher is better when confidence also agrees.</p>
-        </article>
-      </section>
-
-      <section class="summary-grid" aria-label="Signal summary">
-        <article class="signal-panel">
+      <div class="desk">
+        <!-- Signal column -->
+        <section class="panel signal-panel" aria-label="Current signal">
           <div class="panel-head">
-            <p>Current Signal</p>
+            <p>Current signal</p>
             <span id="updatedAt">Waiting</span>
           </div>
           <div class="signal-row">
@@ -91,51 +75,87 @@
               <dd id="targetValue">--</dd>
             </div>
           </dl>
-        </article>
 
-        <article class="metric-panel">
-          <p>Best Setup Scan</p>
-          <div class="best-scan" id="bestScan">
-            <strong>--</strong>
-            <span>BTC, ETH, BNB, SOL, XRP</span>
+          <div class="decision" aria-label="Trade decision">
+            <div class="decision-main">
+              <span>Best option</span>
+              <strong id="bestOptionValue">--</strong>
+              <p id="actionNote">Waiting for market data.</p>
+            </div>
+            <dl class="decision-stats">
+              <div title="Estimated move from entry to target">
+                <dt>Target return</dt>
+                <dd id="targetReturnValue">--</dd>
+              </div>
+              <div title="Estimated move from entry to stop">
+                <dt>Risk</dt>
+                <dd id="riskValue">--</dd>
+              </div>
+              <div title="Higher is better when confidence also agrees">
+                <dt>Reward / risk</dt>
+                <dd id="rewardRiskValue">--</dd>
+              </div>
+            </dl>
           </div>
-          <p class="metric-title">Backtest</p>
-          <div class="metric-stack">
-            <div>
-              <span>Accuracy</span>
-              <strong id="accuracyValue">--</strong>
-            </div>
-            <div>
-              <span>Trades</span>
-              <strong id="tradesValue">--</strong>
-            </div>
-            <div>
-              <span>Avg return</span>
-              <strong id="returnValue">--</strong>
-            </div>
-          </div>
-        </article>
-      </section>
+        </section>
 
-      <section class="workspace-grid">
-        <article class="chart-panel">
+        <!-- Chart -->
+        <section class="panel chart-panel" aria-label="Price action">
           <div class="panel-head">
-            <p>Price Action</p>
+            <p>Price action</p>
             <span id="chartMeta">Close price</span>
           </div>
           <svg id="priceChart" role="img" aria-label="Recent close price chart"></svg>
-        </article>
+        </section>
 
-        <article class="votes-panel">
+        <!-- Votes -->
+        <section class="panel votes-panel" aria-label="Indicator votes">
           <div class="panel-head">
-            <p>Indicator Votes</p>
-            <span>Bullish / Bearish pressure</span>
+            <p>Indicator votes</p>
+            <span>Bullish / bearish</span>
+          </div>
+          <div id="votesList" class="votes-list"></div>
+        </section>
+
+        <!-- Scan -->
+        <section class="panel scan-panel" aria-label="Best setup scan">
+          <div class="panel-head">
+            <p>Best setup scan</p>
+            <span>BTC · ETH · BNB · SOL · XRP</span>
+          </div>
+          <div class="best-scan" id="bestScan">
+            <strong>--</strong>
+            <span>Scanning</span>
           </div>
           <div class="watchlist" id="watchlist"></div>
-          <div id="votesList" class="votes-list"></div>
-        </article>
-      </section>
+        </section>
 
+        <!-- Backtest -->
+        <section class="panel backtest-panel" aria-label="Backtest">
+          <div class="panel-head">
+            <p>Backtest</p>
+            <span>Same rules, past candles</span>
+          </div>
+          <dl class="metric-stack">
+            <div>
+              <dt>Accuracy</dt>
+              <dd id="accuracyValue">--</dd>
+            </div>
+            <div>
+              <dt>Trades</dt>
+              <dd id="tradesValue">--</dd>
+            </div>
+            <div>
+              <dt>Avg return</dt>
+              <dd id="returnValue">--</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <footer class="footnote">
+        Research tool, not financial advice. Signals come from simple indicator rules on Binance candles and can be wrong.
+      </footer>
     </main>
     <script src="/static/config.js"></script>
     <script src="/static/app.js"></script>
