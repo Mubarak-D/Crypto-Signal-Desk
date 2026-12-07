@@ -1,123 +1,65 @@
-# Crypto Signal & Prediction System
+# Crypto Signal Desk
 
-MVP for a crypto signal engine. This first version focuses on the parts that should exist before ML:
+A rules-based crypto signal engine with a backtester and a small web dashboard. It is a research tool, not financial advice. It does not predict prices or guarantee profit, and it does not place trades.
 
-- Fetch OHLCV candles from Binance public market data
-- Store candles in SQLite
-- Compute technical indicators locally
-- Aggregate indicator votes into `BUY`, `SELL`, or `HOLD`
-- Backtest the rules engine on historical candles
-- Serve signals through FastAPI
+## Features
 
-This is not financial advice and it does not guarantee profit. The goal is to build a measurable system where every signal can be backtested and improved.
+- Fetches OHLCV candles from Binance public market data and stores them in SQLite.
+- Computes indicators locally with pandas and numpy.
+- Seven indicator votes (EMA, MACD, RSI, Stochastic RSI, Bollinger Bands, OBV, VWAP) are weighted into a `BUY`, `SELL` or `HOLD` signal.
+- Backtests the rules on historical candles, so each rule change can be measured.
+- FastAPI endpoints and a browser dashboard served from `/`.
+- A CLI for fetch, signal and backtest.
+- Docker, Render and Netlify config for hosting.
 
-## Quick Start
+## Tech stack
 
-```powershell
+Python 3.11+, FastAPI, Uvicorn, pandas, numpy, requests, SQLite. The dashboard is plain HTML, CSS and JavaScript.
+
+## Getting started
+
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+source .venv/bin/activate            # Windows: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 pip install -e .
-```
 
-Fetch candles:
-
-```powershell
 python -m crypto_signal.cli fetch --symbol BTCUSDT --interval 15m --limit 500
-```
-
-Generate a signal:
-
-```powershell
 python -m crypto_signal.cli signal --symbol BTCUSDT --interval 15m
-```
-
-Run a rules backtest:
-
-```powershell
 python -m crypto_signal.cli backtest --symbol BTCUSDT --interval 15m
-```
 
-Start the API:
-
-```powershell
 uvicorn crypto_signal.api:app --reload
 ```
 
-Open:
+API routes: `GET /` (dashboard), `GET /health`, `POST /fetch/{symbol}`, `GET /signal/{symbol}`, `GET /recommendations`, `GET /candles/{symbol}`, `GET /backtest/{symbol}`. Most take `interval` and `limit` query parameters.
 
-- `GET /` dashboard UI
-- `GET /health`
-- `POST /fetch/BTCUSDT?interval=15m&limit=500`
-- `GET /signal/BTCUSDT?interval=15m`
-- `GET /recommendations?interval=15m&limit=500`
-- `GET /candles/BTCUSDT?interval=15m&limit=120`
-- `GET /backtest/BTCUSDT?interval=15m`
+Environment variables (all optional): `DATABASE_PATH`, `BINANCE_BASE_URL`, `DEFAULT_SYMBOL`, `DEFAULT_INTERVAL`.
+
+There are no automated tests yet.
 
 ## Hosting
 
-Recommended MVP host for the API: Render or Railway as a Python/Docker web service.
+- API: Render (Blueprint from `render.yaml`) or Railway, both using the `Dockerfile`. Health check path is `/health`.
+- Dashboard only: Netlify can host `src/crypto_signal` as static files (see `netlify.toml`). Point `src/crypto_signal/static/config.js` at the API URL. Netlify cannot run the FastAPI backend.
+- SQLite on free hosts is usually ephemeral. That is fine here because candles can be refetched. Use Postgres or TimescaleDB before storing real trading history.
 
-Netlify can host the static dashboard, but it cannot run this FastAPI backend as-is. Use Netlify for the frontend and Render/Railway for the API.
-
-### Netlify Frontend
-
-1. Deploy this repository on Netlify.
-2. Netlify will read `netlify.toml`; if setting manually, use publish directory `src/crypto_signal`.
-3. Host the API on Render or Railway.
-4. Update `src/crypto_signal/static/config.js` so it points to the API URL:
-
-```js
-window.CRYPTO_SIGNAL_API_BASE_URL = "https://your-api-host.onrender.com";
-```
-
-For local FastAPI hosting, leave the value empty.
-
-### Render
-
-1. Push this folder to a GitHub repository.
-2. In Render, choose **New > Blueprint** and select the repository.
-3. Render will read `render.yaml` and create the web service.
-4. After deploy, open the public Render URL. The dashboard is served from `/`.
-
-Manual Render settings if you do not use the blueprint:
-
-- Runtime: Docker
-- Health check path: `/health`
-- Start command: handled by `Dockerfile`
-- Environment variables:
-  - `DATABASE_PATH=/tmp/crypto_signals.sqlite3`
-  - `DEFAULT_SYMBOL=BTCUSDT`
-  - `DEFAULT_INTERVAL=15m`
-
-### Railway
-
-1. Push this folder to GitHub.
-2. Create a Railway project from the repository.
-3. Railway will detect the `Dockerfile`.
-4. Add the same environment variables from the Render section.
-
-SQLite data on free hosts is usually ephemeral. That is acceptable for this MVP because the app refetches candles, but use Postgres/TimescaleDB before saving real trading history.
-
-## Project Shape
+## Project structure
 
 ```text
 src/crypto_signal/
   api.py          FastAPI app
   backtest.py     historical validation
-  cli.py          command line entrypoint
-  config.py       app settings
+  cli.py          command line entry point
+  config.py       settings from environment
   exchange.py     Binance data client
-  indicators.py   TA calculations
+  indicators.py   technical indicators
   signals.py      weighted signal aggregator
   storage.py      SQLite candle store
   static/         browser dashboard
 ```
 
-## Next Build Steps
+## Status
 
-1. Add more exchanges via CCXT.
-2. Add support/resistance and Fibonacci structure scoring.
-3. Save generated signals for auditability.
-4. Add a paper trading ledger.
-5. Train ML only after the rules engine has stable backtest metrics.
+MVP. Planned next: more exchanges via CCXT, support and resistance scoring, saving generated signals for audit, a paper trading ledger, and ML only after the rules have stable backtest results.
+
+Research, not financial advice.
